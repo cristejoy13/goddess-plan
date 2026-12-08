@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react';
 import { usePlanDays } from '../utils/userPlan';
 import LiftTracker from './LiftTracker';
-import { useWorkouts, markWorkout, unmarkWorkout } from '../utils/useWorkouts';
-import { numberOf, dayKey } from '../utils/workoutLog';
 import { loadCardio, saveCardio, setMinutes, cardioStats, dateFor, CARDIO_CHANGED } from '../utils/cardioLog';
 import { loadLifts, isTrackable } from '../utils/lifts';
 
@@ -45,21 +43,8 @@ function SectionTitle({ children }) {
   return <h2 className="day-sec-title"><span>{children}</span></h2>;
 }
 
-// The whole session is one workout, so the day page has one button for it,
-// at the top where she sees it first. Only on today.
-function TodayDoneButton() {
-  const { log, stats } = useWorkouts();
-  return (
-    <button
-      className={`wk-done-btn wk-done-day wk-done-top${stats.doneToday ? ' is-done' : ''}`}
-      onClick={() => (stats.doneToday ? unmarkWorkout() : markWorkout())}
-    >
-      {stats.doneToday
-        ? `✓ Workout #${numberOf(log, dayKey()).toLocaleString('en-US')} done today`
-        : '✓ Mark today’s workout done'}
-    </button>
-  );
-}
+// The "✓ Workout # done today" button came off the day page (her call,
+// 2026-12-08). She still ticks the workout on Home; her history is kept.
 
 // ── Run and bike minutes ────────────────────────────────────────────────
 // Saturday's Zone 2 run and Sunday's bike each keep her minutes. Her goal is
@@ -161,8 +146,6 @@ function DayDetailPage({ day, dayIndex, isToday, onBack }) {
           {day.sub && <div className="day-detail-sub">{day.sub}</div>}
         </div>
       </div>
-
-      {isToday && <TodayDoneButton />}
 
       <SectionTitle>Workout</SectionTitle>
 

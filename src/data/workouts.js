@@ -1,4 +1,8 @@
 // ─── THE WEEK ──────────────────────────────────────────────────────────────
+// NOW (2026-12-08, her call): every day starts with the bike. Mon, Thu, Sat
+// are the glute days (no abs finisher). Tue, Wed, Fri, Sun are Pilates —
+// Izzy or Nicole. Arms and the Sunday swim came off. The history below is
+// how the week got here.
 // Her plan of 2026-10-10, Monday to Sunday:
 //   Mon  Glutes A — hip thrust, Bulgarian split squat, RDL · abs finisher
 //   Tue  Upper body — shoulder press, row, triceps (light, high reps) · cardio first
@@ -59,27 +63,17 @@ const C = name => `/workouts/sec-${name}.jpg`;
 const izzyOrNicole = () => [
   H('💪 Pick ONE video · Pilates by Izzy', 'Or a Move With Nicole video below · 20–35 min.', 'core', C('pilates')),
   ...IZZY_ABS,
-  H('🧘 Or ONE video · Move With Nicole', 'Pilates or yoga · 20–40 min.', 'core', C('yoga-tue')),
+  H('🧘 Or ONE video · Move With Nicole', 'Pilates · 30 min.', 'core', C('yoga-tue')),
   ...NICOLE_FULLBODY,
 ];
 
-const cardio = (title, note) => ({ icon: '🚶', title, note });
-// One abs move closes each glute day (her call, 2026-10-10: one exercise, a
-// different one each day). Each is among the hardest-working abs moves in the
-// research — loaded or hanging, not endless floor crunches — and each hits the
-// abs a different way: weighted curl (Mon), lower abs (Thu), anti-extension (Sat).
-const absFinisher = (name, detail, cover) => [
-  H('🔥 After · Abs Finisher', 'One move · straight after the lifts.', 'core', cover),
-  { name, detail },
-];
-// Cardio comes FIRST, every day (her call, 2026-11-11): running, biking,
-// jump rope or walking — her choice on the day, for as long as she likes.
-const CARDIO_FIRST = [
-  H('🏃 First · Pick One', 'Running, biking, jump rope or walking · before the main workout.', undefined, C('cardio')),
-  { name: 'Running', log: 'run', detail: 'Zone 2 — easy, you can talk in short sentences' },
+const cardio = (title, note) => ({ icon: '🚲', title, note });
+// The bike comes FIRST, every day (her call, 2026-12-08): the bike only —
+// running, jump rope and walking came off. Her old minutes stay saved.
+// (The abs finisher came off the glute days the same day.)
+const BIKE_FIRST = [
+  H('🚲 First · Bike', 'Before the main workout · as long as you like.', undefined, C('bike')),
   { name: 'Biking', log: 'bike', detail: 'steady easy pace' },
-  { name: 'Jump Rope', log: 'rope', detail: 'moderate · 1 min jumping, 30–60 sec rest, repeat' },
-  { name: 'Walking', log: 'walk', detail: 'brisk pace' },
 ];
 
 // ─── MEAL PLAN ─────────────────────────────────────────────────────────────
@@ -934,101 +928,90 @@ const DAILY_MEALS = dailyMeals(false);
 export const WORKOUT_DAYS = [
   {
     emoji: '🍑', emojiBg: 'rgba(252,228,239,0.5)',
-    day: 'Monday · Glutes A', title: 'Hip Thrust · Bulgarian · RDL · Abs',
-    sub: 'Cardio first · 30–40 min strength · abs finisher',
-    cardio: cardio('Run, bike, rope or walk first', 'as long as you like'),
+    day: 'Monday · Glutes A', title: 'Hip Thrust · Bulgarian · RDL',
+    sub: 'Bike first · 30–40 min strength',
+    cardio: cardio('Bike first', 'as long as you like'),
     exercises: [
-      ...CARDIO_FIRST,
+      ...BIKE_FIRST,
       H('🍑 Main Workout', '3 lifts · in order.', undefined, C('hip-thrust')),
       { name: '1. Barbell Hip Thrust', detail: '3 × 10 reps · barbell or dumbbell · rest 2 min · full hip extension, squeeze at the top' },
       { name: '2. Bulgarian Split Squat', detail: '3 × 10 reps each leg · rest 90 sec · lean slightly forward for the glutes' },
       { name: '3. Romanian Deadlift (RDL)', detail: '3 × 10 reps · rest 90 sec · slow stretch through glutes and hamstrings' },
-      ...absFinisher('Cable Crunch', '3 × 15 reps · kneel at the cable, rope by your head · curl your ribs down to your hips · hips stay still', C('cable-crunch')),
-    ],
-    trackLifts: true,
-    meals: GLUTE_MEALS,
-  },
-  {
-    emoji: '💪', emojiBg: 'rgba(252,228,239,0.5)',
-    day: 'Tuesday · Upper Body', title: 'Shoulder Press · Row · Triceps',
-    sub: 'Cardio first · 20–25 min light weights',
-    cardio: cardio('Run, bike, rope or walk first', 'as long as you like'),
-    // Toned arms, not bigger ones: light dumbbells, high reps, short rests.
-    exercises: [
-      ...CARDIO_FIRST,
-      H('💪 Main Workout', '3 moves · light weights, high reps · tones, doesn’t bulk.', undefined, C('arms')),
-      { name: '1. Dumbbell Shoulder Press', detail: '3 × 15 reps · light dumbbells, seated · rest 45 sec · press straight up, lower slowly' },
-      { name: '2. Dumbbell Bent-Over Row', detail: '3 × 15 reps · both arms at once, the same weight in each hand · rest 45 sec · elbows close to your body, squeeze your shoulder blades together' },
-      { name: '3. Overhead Triceps Extension', detail: '3 × 15 reps · hold the weight over your head, lower it behind your head, then lift it back up · rest 45 sec · elbows point up and stay still' },
-    ],
-    trackLifts: true,
-    meals: DAILY_MEALS,
-  },
-  {
-    emoji: '🧘', emojiBg: 'rgba(253,245,208,0.5)',
-    day: 'Wednesday · Pilates or Yoga', title: 'Cardio · Izzy or Nicole',
-    sub: 'Cardio first · 20–40 min video',
-    cardio: cardio('Run, bike, rope or walk first', 'as long as you like'),
-    exercises: [
-      ...CARDIO_FIRST,
-      ...izzyOrNicole(),
-    ],
-    meals: DAILY_MEALS,
-  },
-  {
-    emoji: '✨', emojiBg: 'rgba(252,228,239,0.4)',
-    day: 'Thursday · Glutes B', title: 'Step-Up · Kickback · Abduction · Abs',
-    sub: 'Cardio first · 25–35 min strength · abs finisher',
-    cardio: cardio('Run, bike, rope or walk first', 'as long as you like'),
-    exercises: [
-      ...CARDIO_FIRST,
-      H('🍑 Main Workout', '3 lifts · hardest first.', undefined, C('glute-b')),
-      { name: '1. Dumbbell Step-Up', detail: '3 × 10 reps each leg · rest 90 sec · drive through the working leg' },
-      { name: '2. Cable Kickback', detail: '3 × 10 reps each leg · hinge forward slightly, drive the heel back and up, hold 2 sec · a band round the ankle works at home' },
-      { name: '3. Hip Abduction (machine or band)', detail: '3 × 10 reps · machine, band or cable · rest 60 sec' },
-      ...absFinisher('Hanging Knee Raise', '3 × 12 reps · hang from a bar · curl your hips up, not just your knees · no swinging', C('hanging-knee-raise')),
     ],
     trackLifts: true,
     meals: GLUTE_MEALS,
   },
   {
     emoji: '🧘', emojiBg: 'rgba(252,228,239,0.5)',
-    day: 'Friday · Pilates or Yoga', title: 'Cardio · Izzy or Nicole',
-    sub: 'Cardio first · 20–40 min video',
-    cardio: cardio('Run, bike, rope or walk first', 'as long as you like'),
+    day: 'Tuesday · Pilates', title: 'Bike · Izzy or Nicole',
+    sub: 'Bike first · 20–35 min Pilates video',
+    cardio: cardio('Bike first', 'as long as you like'),
     exercises: [
-      ...CARDIO_FIRST,
+      ...BIKE_FIRST,
+      ...izzyOrNicole(),
+    ],
+    meals: DAILY_MEALS,
+  },
+  {
+    emoji: '🧘', emojiBg: 'rgba(253,245,208,0.5)',
+    day: 'Wednesday · Pilates', title: 'Bike · Izzy or Nicole',
+    sub: 'Bike first · 20–35 min Pilates video',
+    cardio: cardio('Bike first', 'as long as you like'),
+    exercises: [
+      ...BIKE_FIRST,
+      ...izzyOrNicole(),
+    ],
+    meals: DAILY_MEALS,
+  },
+  {
+    emoji: '✨', emojiBg: 'rgba(252,228,239,0.4)',
+    day: 'Thursday · Glutes B', title: 'Step-Up · Kickback · Abduction',
+    sub: 'Bike first · 25–35 min strength',
+    cardio: cardio('Bike first', 'as long as you like'),
+    exercises: [
+      ...BIKE_FIRST,
+      H('🍑 Main Workout', '3 lifts · hardest first.', undefined, C('glute-b')),
+      { name: '1. Dumbbell Step-Up', detail: '3 × 10 reps each leg · rest 90 sec · drive through the working leg' },
+      { name: '2. Cable Kickback', detail: '3 × 10 reps each leg · hinge forward slightly, drive the heel back and up, hold 2 sec · a band round the ankle works at home' },
+      { name: '3. Hip Abduction (machine or band)', detail: '3 × 10 reps · machine, band or cable · rest 60 sec' },
+    ],
+    trackLifts: true,
+    meals: GLUTE_MEALS,
+  },
+  {
+    emoji: '🧘', emojiBg: 'rgba(252,228,239,0.5)',
+    day: 'Friday · Pilates', title: 'Bike · Izzy or Nicole',
+    sub: 'Bike first · 20–35 min Pilates video',
+    cardio: cardio('Bike first', 'as long as you like'),
+    exercises: [
+      ...BIKE_FIRST,
       ...izzyOrNicole(),
     ],
     meals: DAILY_MEALS,
   },
   {
     emoji: '🍑', emojiBg: 'rgba(252,228,239,0.5)',
-    day: 'Saturday · Glutes C', title: 'Squat x RDL · Squat x Lunges · Squat x Pulse · Abs',
-    sub: 'Cardio first · 25–35 min strength · abs finisher',
-    cardio: cardio('Run, bike, rope or walk first', 'as long as you like'),
+    day: 'Saturday · Glutes C', title: 'Squat x RDL · Squat x Lunges · Squat x Pulse',
+    sub: 'Bike first · 25–35 min strength',
+    cardio: cardio('Bike first', 'as long as you like'),
     exercises: [
-      ...CARDIO_FIRST,
+      ...BIKE_FIRST,
       H('🍑 Main Workout', '3 squat combos · in order.', undefined, C('glute-c')),
       { name: '1. Squat x RDL', detail: '3 × 10 reps · dumbbells · one squat, stand up, then one RDL = 1 rep · rest 90 sec' },
       { name: '2. Squat x Lunges', detail: '3 × 10 reps · dumbbells · one squat, then one lunge back on each leg = 1 rep · rest 90 sec' },
       { name: '3. Squat x Pulse Squat', detail: '3 × 10 reps · dumbbells · one full squat, then 3 small pulses at the bottom, then stand = 1 rep · rest 90 sec' },
-      ...absFinisher('DB Core Flutters', '3 × 30 sec · lie on your back, one light dumbbell held above your chest · lower back pressed into the floor · small, fast leg kicks', C('hollow-hold')),
     ],
     trackLifts: true,
     meals: GLUTE_MEALS,
   },
   {
-    emoji: '🚲', emojiBg: 'rgba(252,228,239,0.4)',
-    day: 'Sunday · Cardio & Swim', title: 'Cardio · Swim at 5 PM',
-    sub: 'Cardio first · 30–45 min swim at 5 PM',
-    cardio: cardio('Run, bike, rope or walk first', 'as long as you like'),
+    emoji: '🧘', emojiBg: 'rgba(252,228,239,0.4)',
+    day: 'Sunday · Pilates', title: 'Bike · Izzy or Nicole',
+    sub: 'Bike first · 20–35 min Pilates video',
+    cardio: cardio('Bike first', 'as long as you like'),
     exercises: [
-      ...CARDIO_FIRST,
-      H('🏊 5 PM · Swimming', 'Enjoyable, mostly moderate.', undefined, C('swim')),
-      { name: 'Warm-Up Swim', detail: '5–10 min · easy' },
-      { name: 'Main Swim', detail: '15–25 min · comfortable · mix strokes, rest when needed' },
-      { name: 'Cool-Down Swim', detail: '5 min · very easy' },
+      ...BIKE_FIRST,
+      ...izzyOrNicole(),
     ],
     meals: DAILY_MEALS,
   },

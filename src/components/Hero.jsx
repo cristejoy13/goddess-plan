@@ -44,18 +44,20 @@ function thisWeek() {
 // her-pilates-fri-red.png).
 // her-pilates-run.jpg, her-yoga-a.jpg and her-yoga-b.jpg are now unused, and so are her-pilates-tue.jpg,
 // her-yoga-wed.jpg and her-pilates-fri.jpg; all are kept.
+// 2026-12-08: Tue and Sun became Pilates, so they show her Pilates pictures;
+// her-arms-tue.jpg and her-bike-swim.jpg are kept, just unused.
 const HER_PICTURES = [
-  '/workouts/her-glute-a.jpg', '/workouts/her-arms-tue.jpg', '/workouts/her-pilates-wed.jpg',
+  '/workouts/her-glute-a.jpg', '/workouts/her-pilates-wed.jpg', '/workouts/her-pilates-wed.jpg',
   '/workouts/her-glute-b.jpg', '/workouts/her-pilates-fri-red.jpg', '/workouts/her-glute-c.jpg',
-  '/workouts/her-bike-swim.jpg',
+  '/workouts/her-pilates-fri-red.jpg',
 ];
 
 function pictureFor(day) {
   const t = `${day.day} ${day.title}`;
   if (/Glutes/i.test(t)) return '/workouts/glutes.jpg';
   if (/Upper|Abs & Core/i.test(t)) return '/workouts/upper.jpg';
-  if (/Bike|Swim/i.test(t)) return '/workouts/bike.jpg';
   if (/Pilates|Yoga/i.test(t)) return '/workouts/pilates.jpg';
+  if (/Bike|Swim/i.test(t)) return '/workouts/bike.jpg';
   return '/workouts/walk.jpg';
 }
 
