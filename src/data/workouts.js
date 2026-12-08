@@ -60,7 +60,7 @@ const C = name => `/workouts/sec-${name}.jpg`;
 
 
 // Wed and Fri (2026-10-30): one video from either teacher, her choice.
-const izzyOrNicole = () => [
+export const izzyOrNicole = () => [
   H('💪 Pick ONE video · Pilates by Izzy', 'Or a Move With Nicole video below · 20–35 min.', 'core', C('pilates')),
   ...IZZY_ABS,
   H('🧘 Or ONE video · Move With Nicole', 'Pilates · 30 min.', 'core', C('yoga-tue')),
@@ -71,7 +71,7 @@ const cardio = (title, note) => ({ icon: '🚲', title, note });
 // The bike comes FIRST, every day (her call, 2026-12-08): the bike only —
 // running, jump rope and walking came off. Her old minutes stay saved.
 // (The abs finisher came off the glute days the same day.)
-const BIKE_FIRST = [
+export const BIKE_FIRST = [
   H('🚲 First · Bike', 'Before the main workout · as long as you like.', undefined, C('bike')),
   { name: 'Biking', log: 'bike', detail: 'steady easy pace' },
 ];

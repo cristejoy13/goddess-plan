@@ -55,7 +55,7 @@ const HER_PICTURES = [
 function pictureFor(day) {
   const t = `${day.day} ${day.title}`;
   if (/Glutes/i.test(t)) return '/workouts/glutes.jpg';
-  if (/Upper|Abs & Core/i.test(t)) return '/workouts/upper.jpg';
+  if (/Upper/i.test(t)) return '/workouts/upper.jpg';
   if (/Pilates|Yoga/i.test(t)) return '/workouts/pilates.jpg';
   if (/Bike|Swim/i.test(t)) return '/workouts/bike.jpg';
   return '/workouts/walk.jpg';

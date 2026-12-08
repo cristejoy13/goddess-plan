@@ -13,7 +13,7 @@
 // typed, through the same formula online TDEE calculators use.
 
 import { useEffect, useMemo, useState } from 'react';
-import { WORKOUT_DAYS } from '../data/workouts.js';
+import { WORKOUT_DAYS, BIKE_FIRST, izzyOrNicole } from '../data/workouts.js';
 
 export const PROFILE_KEY = 'gp_profile';
 
@@ -92,18 +92,14 @@ const GLUTES = {
     C: [['B-Stance Glute Bridge', '12 each leg'], ['Sumo Squat Pulse', '20'], ['Curtsy Lunge', '10 each leg'], ['Clamshell', '20 each side']],
   },
 };
-const ABS_DAY = [['Dead Bug', '10 each side'], ['Reverse Crunch', '15'], ['Bicycle Crunch', '20'], ['Side Plank', '30 sec each side'], ['Plank', '45 sec']];
-// One abs move after each glute day, a different one each day.
-const ABS_FINISHER = {
-  gym:  { A: ['Cable Crunch', '15'], B: ['Hanging Knee Raise', '12'], C: ['Hollow Body Hold', '30 sec'] },
-  home: { A: ['Reverse Crunch', '15'], B: ['Dead Bug', '10 each side'], C: ['Plank', '45 sec'] },
-};
-
+// 2026-12-08, the same for everyone as for her: the abs days became Pilates
+// (Izzy or Nicole), the abs finisher came off the glute days, and every
+// training day starts with the bike.
 const SESSION_INFO = {
-  A:    { emoji: '🍑', name: 'Glutes A', title: 'Thrusts & hinges · abs finisher' },
-  B:    { emoji: '✨', name: 'Glutes B', title: 'Side glute & step-ups · abs finisher' },
-  C:    { emoji: '🍑', name: 'Glutes C', title: 'Wide stance & single leg · abs finisher' },
-  abs:  { emoji: '🔥', name: 'Abs & Core', title: 'Abs + easy cardio' },
+  A:    { emoji: '🍑', name: 'Glutes A', title: 'Bike · thrusts & hinges' },
+  B:    { emoji: '✨', name: 'Glutes B', title: 'Bike · side glute & step-ups' },
+  C:    { emoji: '🍑', name: 'Glutes C', title: 'Bike · wide stance & single leg' },
+  abs:  { emoji: '🧘', name: 'Pilates', title: 'Bike · Izzy or Nicole' },
   rest: { emoji: '🌿', name: 'Rest', title: 'Rest · easy walk' },
 };
 
@@ -125,8 +121,10 @@ function sessionDay(kind, i, a) {
     emojiBg: 'rgba(252,228,239,0.5)',
     day: `${DAY_NAMES[i]} · ${info.name}`,
     title: info.title,
-    sub: kind === 'rest' ? `rest day · ${walkMin} min easy walk` : `${kind === 'abs' ? '25–40 min' : '35–50 min'} · evening walk`,
-    cardio: { icon: '🚶', title: 'Easy walk', note: `${walkMin} min` },
+    sub: kind === 'rest' ? `rest day · ${walkMin} min easy walk` : `Bike first · ${kind === 'abs' ? '20–35 min Pilates video' : '35–50 min strength'}`,
+    cardio: kind === 'rest'
+      ? { icon: '🚶', title: 'Easy walk', note: `${walkMin} min` }
+      : { icon: '🚲', title: 'Bike first', note: 'as long as you like' },
     meals: { clock: '', rows: [] },
     exercises: [],
   };
@@ -139,24 +137,15 @@ function sessionDay(kind, i, a) {
     return day;
   }
   if (kind === 'abs') {
-    day.exercises = [
-      H('🔥 Main Workout · Abs & Core', `${sets} rounds · rest 45 sec.`, 'core'),
-      ...ABS_DAY.map(([n, r]) => ({ name: n, detail: `${sets} × ${r}` })),
-      H('🏃 After · Easy Cardio', 'Easy enough to talk in short sentences.'),
-      { name: 'Zone 2 Cardio', detail: `${a.push === 'allin' ? '30–40' : '20–30'} min · brisk walk, bike or easy jog` },
-    ];
+    day.exercises = [...BIKE_FIRST, ...izzyOrNicole()];
     return day;
   }
   const place = a.place === 'gym' ? 'gym' : 'home';
   const lifts = GLUTES[place][kind];
-  const [absName, absReps] = ABS_FINISHER[place][kind];
   day.exercises = [
+    ...BIKE_FIRST,
     H(`${info.emoji} Main Workout`, `${lifts.length} moves · in order · rest 90 sec.`),
     ...lifts.map(([n, r], k) => ({ name: `${k + 1}. ${n}`, detail: `${sets} × ${r}` })),
-    H('🔥 After · Abs Finisher', 'One move · straight after.', 'core'),
-    { name: absName, detail: `${Math.max(2, sets - 1)} × ${absReps}` },
-    H('🚶 Evening · Easy Walk', 'Every evening if you can.'),
-    { name: 'Easy Walk', detail: `${walkMin} min · easy pace` },
   ];
   day.trackLifts = a.place === 'gym';
   return day;
