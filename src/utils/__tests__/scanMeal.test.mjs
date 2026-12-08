@@ -1,6 +1,6 @@
 // The meal scanner's sums, without a network.
 // Run with:  node src/utils/__tests__/scanMeal.test.mjs
-import { parseItems, kcalPer100g, settleItem, parseScale } from '../../../api/_scan.js';
+import { parseItems, kcalPer100g, settleItem, parseScale, parseAuto } from '../../../api/_scan.js';
 let pass = 0, fail = 0;
 const ok = (name, cond) => { cond ? pass++ : fail++; console.log((cond ? '  ok   ' : '  FAIL ') + name); };
 
@@ -36,6 +36,13 @@ const ck = settleItem(parseItems({ items: [{ name: 'Chicken', amount: '200 g', g
 ok('USDA protein for 200 g is 62 g', ck.protein === 62 && ck.fat === 7.2 && ck.carbs === 0 && ck.kcal === 330);
 const guess = settleItem({ name: 'Mystery', grams: 100, kcal: 200, protein: 10, carbs: 20, fat: NaN }, null);
 ok('an AI line keeps the AI macros it gave, and leaves out the one it did not', guess.protein === 10 && guess.carbs === 20 && !('fat' in guess));
+
+// The top camera: one reply says food or scale.
+ok('auto: a scale photo gives kilos', parseAuto('{"scale":{"value":61.4,"unit":"kg"}}').scale === 61.4);
+ok('auto: a scale in pounds becomes kilos', parseAuto('{"scale":{"value":150,"unit":"lb"}}').scale === 68);
+ok('auto: an unreadable scale gives null, not a guess', parseAuto('{"scale":{"value":null,"unit":"kg"}}').scale === null);
+ok('auto: food gives its items', parseAuto('{"items":[{"name":"Fried egg","grams":50,"usda":"egg","kcal":90}]}').items.length === 1);
+ok('auto: nothing readable gives nothing', parseAuto('sorry') === null && parseAuto('{"items":[]}') === null);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

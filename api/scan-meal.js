@@ -12,7 +12,7 @@
 //   SCAN_CODE        her sync code, e.g. GP-XXXXXXXXXXXX
 //   GEMINI_MODEL     optional; tried before the built-in GEMINI_MODELS list
 
-import { GEMINI_MODELS, buildPrompt, parseItems, settleItem, buildScalePrompt, parseScale, buildDayPrompt, parseDay, okCode } from './_scan.js';
+import { GEMINI_MODELS, buildPrompt, parseItems, settleItem, buildScalePrompt, parseScale, buildDayPrompt, parseDay, buildAutoPrompt, parseAuto, okCode } from './_scan.js';
 
 const MAX_TEXT = 1000;
 const MAX_IMAGE_CHARS = 3_000_000; // ~2.2 MB of photo; the app sends far less
@@ -238,6 +238,28 @@ export default async function handler(req, res) {
     }
     if (kg == null) return res.status(422).json({ error: 'Could not read the number. Try a closer, sharper photo of the display.' });
     return res.status(200).json({ kg, ...(groqRefused && { groqKeyRefused: true }) });
+  }
+
+  // { kind: 'auto', image } — the top camera: food or the scale, one photo.
+  //   → { kind: 'scale', kg }  or  { kind: 'food', items, total }
+  if (body.kind === 'auto') {
+    if (!image) return res.status(400).json({ error: 'Take a photo first.' });
+    let got;
+    try {
+      got = await askAI({ image, prompt: buildAutoPrompt(), read: parseAuto });
+    } catch (e) {
+      return res.status(502).json({ error: e.code === 'busy' ? 'The free AI is busy. Try again in a minute.' : 'The AI could not read that. Try again.' });
+    }
+    if (!got) return res.status(422).json({ error: 'Could not tell what that is. Try a clearer photo of your food or your scale.' });
+    if ('scale' in got) {
+      if (got.scale == null) return res.status(422).json({ error: 'Could not read the number. Try a closer, sharper photo of the display.' });
+      return res.status(200).json({ kind: 'scale', kg: got.scale, ...(groqRefused && { groqKeyRefused: true }) });
+    }
+    const foods = await Promise.all(got.items.map(it => findUsda(it.usda)));
+    const settled = got.items.map((it, i) => settleItem(it, foods[i])).filter(Boolean);
+    if (!settled.length) return res.status(422).json({ error: 'No food found. Try another photo.' });
+    const total = settled.reduce((s, it) => s + it.kcal, 0);
+    return res.status(200).json({ kind: 'food', items: settled, total, ...(groqRefused && { groqKeyRefused: true }) });
   }
 
   if (!text && !image) return res.status(400).json({ error: 'Say, type or snap your meal first.' });

@@ -207,6 +207,22 @@ export async function scanScale(image) {
   return result;
 }
 
+// The camera at the top of the app (2026-12-08): one photo of food OR the
+// scale → { kind: 'food', items, total } or { kind: 'scale', kg }. Nothing is
+// saved here; Meals opens today with it filled in and she clicks Save.
+export async function scanSnap(image) {
+  if (navigator.onLine === false) throw new Error('Photos need internet. Try again when you are online.');
+  const result = await post({ kind: 'auto', image: { data: image.data, type: image.type } });
+  noteGroq(result);
+  return result;
+}
+
+// The photo waits here while the app moves to Meals, which picks it up.
+let waitingSnap = null;
+export const putSnap = photo => { waitingSnap = { photo, at: Date.now() }; };
+export const peekSnap = () => waitingSnap;
+export const clearSnap = () => { waitingSnap = null; };
+
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // One click must be enough. A phone often drops its connection for a moment

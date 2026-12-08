@@ -3,7 +3,7 @@ import { useDictation, joinSpeech, showCursorAtEnd } from '../utils/dictation';
 import { loadGarmin, garminBurnOn } from '../utils/garmin';
 import { ideasFor, NUTRITION_NOTES, PREP_TIPS, DAY_RANGE } from '../data/mealIdeas';
 import { isOwner, readProfile } from '../utils/userPlan';
-import { shrinkPhoto, scanMeal, scanScale, describeItems, recall, remember, rememberFoods, rememberOwnNumbers, groqKeyReminder } from '../utils/mealScan';
+import { shrinkPhoto, scanMeal, scanScale, scanSnap, peekSnap, clearSnap, describeItems, recall, remember, rememberFoods, rememberOwnNumbers, groqKeyReminder } from '../utils/mealScan';
 import { ask } from '../utils/ask';
 import Camera from './Camera';
 import PhotoView from './PhotoView';
@@ -268,7 +268,7 @@ function macroTotals(items = []) {
   return out;
 }
 
-function MealForm({ initial, onSubmit, onCancel, time: dayTime, setTime: setDayTime }) {
+function MealForm({ initial, onSubmit, onCancel, time: dayTime, setTime: setDayTime, snapFood, onSnapDone }) {
   const [ownTime, setOwnTime] = useState(() => initial?.time || nowTime());
   const time = dayTime ?? ownTime;
   const setTime = setDayTime ?? setOwnTime;
@@ -328,8 +328,10 @@ function MealForm({ initial, onSubmit, onCancel, time: dayTime, setTime: setDayT
   // numbers are shown to her first; nothing is saved until she says so.
   const fileRef = useRef(null);
   const [camOpen, setCamOpen] = useState(false);
-  const [photo, setPhoto] = useState(null);
-  const [scan, setScan] = useState(null);       // { items, total } waiting for her
+  // A photo from the camera at the top comes in already worked out
+  // (2026-12-08): the card is filled in and waits for her Save.
+  const [photo, setPhoto] = useState(() => snapFood?.photo || null);
+  const [scan, setScan] = useState(() => snapFood?.scan || null);       // { items, total } waiting for her
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState('');
 
@@ -418,6 +420,7 @@ function MealForm({ initial, onSubmit, onCancel, time: dayTime, setTime: setDayT
     setRename(null); setExtra(null);
     dismissedRef.current = text.trim();
     setScan(null);
+    onSnapDone?.();
   }
 
   // Fix a portion the scan got wrong: change how many, or the grams, and that
@@ -563,6 +566,7 @@ function MealForm({ initial, onSubmit, onCancel, time: dayTime, setTime: setDayT
     const { cal, ...macros } = finalTotals(scan);
     onSubmit({ time: time || nowTime(), text: words || describeItems(scan.items), ...macros, cal });
     setScan(null); setPhoto(null); setText(''); setTime(nowTime());
+    onSnapDone?.();
   }
 
   function submit(e) {
@@ -941,16 +945,19 @@ function GoalForm({ cal, weekLabel, fixedLabel, onSave }) {
 // `part` splits it across the tabs (2026-10-08): 'kg' is the Weight tab — the
 // scale reading alone; 'burn' sits under the meals — calories burned, what she
 // ate, and her real deficit.
-function WeightForm({ kg, burn: typedBurnCal, eaten, average, averageFrom = 'average', watchNote, part = 'both', onSave }) {
+function WeightForm({ kg, burn: typedBurnCal, eaten, average, averageFrom = 'average', watchNote, part = 'both', onSave, snapKg }) {
   const showKg = part !== 'burn';
   const showBurn = part !== 'kg';
   const fromWatch = averageFrom === 'garmin';
   const burn = typedBurnCal ?? average;
   const kgText = kg != null ? formatKg(kg) : '';
   const burnText = burn != null ? String(burn) : '';
-  const [draft, setDraft] = useState(kgText);
+  // A scale photo from the camera at the top (2026-12-08) fills the box; she
+  // checks it and clicks Save.
+  const snapOk = snapKg != null && snapKg >= MIN_KG && snapKg <= MAX_KG;
+  const [draft, setDraft] = useState(snapOk ? formatKg(snapKg) : kgText);
   const [burnDraft, setBurnDraft] = useState(burnText);
-  const [warn, setWarn] = useState('');
+  const [warn, setWarn] = useState(snapKg != null && !snapOk ? `The photo read ${snapKg} kg, which does not look right. Type it instead.` : '');
 
   // She may open Tuesday, then Wednesday, without the panel unmounting in
   // between, so the boxes have to follow the day she is looking at.
@@ -964,7 +971,7 @@ function WeightForm({ kg, burn: typedBurnCal, eaten, average, averageFrom = 'ave
   const scaleRef = useRef(null);
   const [scaleCam, setScaleCam] = useState(false);
   const [reading, setReading] = useState(false);
-  const [readNote, setReadNote] = useState('');
+  const [readNote, setReadNote] = useState(snapOk ? `Read from your photo: ${formatKg(snapKg)} kg.` : '');
   async function readScale(e) {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -1187,7 +1194,7 @@ function EntryRow({ entry, onEdit, onDelete }) {
 
 // ─── the open day ──────────────────────────────────────────────────────────
 function DayPanel({ year, monthIdx, day, entries, kg, burn, averageBurn, burnFrom, watchNote, weekAvg, goal, goalLabel, weekLabel, left,
-                    onAdd, onEdit, onDelete, onWeight, onGoal, onClose, saveFailed }) {
+                    onAdd, onEdit, onDelete, onWeight, onGoal, onClose, saveFailed, snap, onSnapDone }) {
   const dow = (new Date(year, monthIdx, day).getDay() + 6) % 7;
   const { total, missing } = calTotals(entries);
   // One box at a time (chosen 2026-10-07): three tabs, Meals open first. A
@@ -1196,6 +1203,36 @@ function DayPanel({ year, monthIdx, day, entries, kg, burn, averageBurn, burnFro
   // missing shows at a glance.
   const [tab, setTab] = useState('meals');
   const [time, setTime] = useState(nowTime);
+  // A photo from the camera at the top (2026-12-08): worked out here, then
+  // food fills the Meals card and a scale fills the weight. Nothing is saved
+  // until she clicks Save.
+  const [got, setGot] = useState(null);
+  const snapGot = snap && got?.at === snap.at ? got : null;
+  useEffect(() => {
+    if (!snap) return undefined;
+    let gone = false;
+    // Today's box sits below the calendar: bring it into view.
+    const scroll = setTimeout(() => {
+      const el = document.querySelector('.ml-day-panel');
+      if (!el) return;
+      const bar = document.querySelector('.search-bar-fixed')?.getBoundingClientRect().bottom || 0;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - bar - 12, behavior: 'smooth' });
+    }, 300);
+    (async () => {
+      let res;
+      try {
+        const photo = await shrinkPhoto(snap.photo);
+        const r = await scanSnap(photo);
+        res = r.kind === 'scale' ? { kg: r.kg } : { food: { photo, scan: { items: r.items || [], total: r.total || 0 } } };
+      } catch (err) {
+        res = { error: err?.message || 'Could not open that photo. Try another.' };
+      }
+      if (gone) return;
+      if (res.kg != null) setTab('goal'); else if (res.food) setTab('meals');
+      setGot({ at: snap.at, ...res });
+    })();
+    return () => { gone = true; clearTimeout(scroll); };
+  }, [snap]);
   const show = part => tab === part;
   // Two tabs since 2026-10-08: the weight moved in with the week's goal. Its
   // tick needs both — the goal set and today's weight saved.
@@ -1249,11 +1286,21 @@ function DayPanel({ year, monthIdx, day, entries, kg, burn, averageBurn, burnFro
           </button>
         ))}
       </div>
+      {snap && !snapGot && <p className="ml-mic-note ml-snap-note" role="status">📷 Reading your photo…</p>}
+      {snapGot?.error && (
+        <p className="ml-mic-note ml-scan-error ml-snap-note" role="alert">
+          {snapGot.error} <button type="button" className="ml-snap-ok" onClick={onSnapDone}>OK</button>
+        </p>
+      )}
       {show('goal') && <GoalForm cal={goal} weekLabel={weekLabel} fixedLabel={goalLabel} onSave={onGoal} />}
 
       {show('meals') && <section className="ml-box ml-box-meals" aria-label="Meals and calories">
       <GroqReminder />
-      <MealForm onSubmit={onAdd} time={time} setTime={setTime} />
+      <MealForm
+        key={snapGot?.food ? `snap-${snapGot.at}` : 'plain'}
+        onSubmit={onAdd} time={time} setTime={setTime}
+        snapFood={snapGot?.food} onSnapDone={onSnapDone}
+      />
 
       {saveFailed && (
         <div className="ml-save-warn">
@@ -1301,7 +1348,12 @@ function DayPanel({ year, monthIdx, day, entries, kg, burn, averageBurn, burnFro
       </section>}
 
       {show('goal') && <section className="ml-box ml-box-weight" aria-label="Weight">
-      <WeightForm kg={kg} burn={burn} eaten={total} average={averageBurn} averageFrom={burnFrom} part="kg" onSave={onWeight} />
+      <WeightForm
+        key={snapGot?.kg != null ? `snap-${snapGot.at}` : 'plain'}
+        kg={kg} burn={burn} eaten={total} average={averageBurn} averageFrom={burnFrom} part="kg"
+        snapKg={snapGot?.kg}
+        onSave={patch => { onWeight(patch); if (snapGot?.kg != null) onSnapDone?.(); }}
+      />
 
       {weekAvg && weekAvg.counted > 0 && (
         <div className="ml-wt-week">
@@ -1587,7 +1639,10 @@ export default function Meal({ initialTab = null, pushBack, clearInnerBack }) {
   const today = useMemo(() => todayParts(), []);
   const [year, setYear] = useState(today.y);
   const [monthIdx, setMonthIdx] = useState(today.m);
-  const [openDay, setOpenDay] = useState(null);
+  // A photo from the camera at the top opens today with it filled in.
+  const [snap, setSnap] = useState(() => peekSnap());
+  useEffect(() => { clearSnap(); }, []);
+  const [openDay, setOpenDay] = useState(() => (peekSnap() ? today.d : null));
   const [saveFailed, setSaveFailed] = useState(false);
   // Which pill is open: a meal time, or the calendar (first, as always).
   // A tab that no longer exists (Breakfast, taken away 2026-10-23) opens the calendar.
@@ -1595,6 +1650,7 @@ export default function Meal({ initialTab = null, pushBack, clearInnerBack }) {
   const [dayType] = useState(() => (String(initialTab || '').startsWith('days:') ? initialTab.slice(5) : null));
   const [tab, setTabState] = useState(() => {
     if (dayType) return 'days';
+    if (peekSnap()) return 'calendar';
     let saved = null;
     try { saved = sessionStorage.getItem('gp_meal_tab'); } catch { /* fine */ }
     return MEAL_TIMES.some(t => t.id === saved) || saved === 'days' ? saved : 'calendar';
@@ -1929,8 +1985,10 @@ export default function Meal({ initialTab = null, pushBack, clearInnerBack }) {
           onDelete={(entry) => deleteEntry(openDay, entry)}
           onWeight={(patch) => saveWeight(openDay, patch)}
           onGoal={(cal) => saveGoal(openDay, cal)}
-          onClose={() => setOpenDay(null)}
+          onClose={() => { setOpenDay(null); setSnap(null); }}
           saveFailed={saveFailed}
+          snap={snap && openKey === dateKeyOf() ? snap : null}
+          onSnapDone={() => setSnap(null)}
         />
       )}
       </>}

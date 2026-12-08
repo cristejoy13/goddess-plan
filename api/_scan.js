@@ -158,6 +158,33 @@ export function parseScale(raw) {
   return Math.round(kg * 10) / 10;
 }
 
+// ── One photo, food OR the scale (2026-12-08) ───────────────────────────
+// The camera at the top of the app takes any photo. One question to the AI
+// says which it is and reads it, so there is no second wait.
+export function buildAutoPrompt() {
+  return [
+    'First decide what this photo shows.',
+    'If it shows the display of a bathroom (body weight) scale, read the weight exactly as shown, including any decimal,',
+    'and say the unit: "kg", "lb" or "st" (stone); if no unit is visible use "kg". If you cannot clearly read a number, use null. Never guess.',
+    'Then reply with JSON only: {"scale": {"value": 0.0, "unit": "kg"}}',
+    'Otherwise it is food or drink. Then follow these instructions instead:',
+    buildPrompt(''),
+  ].join('\n');
+}
+
+// → { scale: kg|null } for a scale photo, { items } for food, or null.
+export function parseAuto(raw) {
+  let data = raw;
+  if (typeof raw === 'string') {
+    const m = raw.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    try { data = JSON.parse(m[0]); } catch { return null; }
+  }
+  if (data && typeof data === 'object' && 'scale' in data) return { scale: parseScale(data.scale || {}) };
+  const items = parseItems(data);
+  return items.length ? { items } : null;
+}
+
 // ── A whole typical day, for sign-up ─────────────────────────────────────
 export function buildDayPrompt(text) {
   return [
