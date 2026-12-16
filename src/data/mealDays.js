@@ -14,17 +14,24 @@
 export const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+// Her week (2026-12-16): glute days Mon, Wed, Fri with a 1,400 goal; light
+// days (Pilates or bike) Tue, Thu, Sat, Sun with a 1,200 goal. Was Mon, Thu,
+// Sat at 1,200 and the rest at 1,000.
 export const DAY_TYPES = [
   {
     id: 'glute', name: 'Glute Days', one: 'Glute day', cover: '/meal-ideas/day-glute-cover.jpg',
-    days: [0, 3, 5], kcal: '1,200 kcal', kcalGoal: 1200,
+    days: [0, 2, 4], kcal: '1,400 kcal', kcalGoal: 1400,
   },
   {
     id: 'light', name: 'Light Days', one: 'Light day', cover: '/meal-ideas/day-light-cover.jpg',
-    days: [1, 2, 4, 6], kcal: '1,000 kcal', kcalGoal: 1000,
+    days: [1, 3, 5, 6], kcal: '1,200 kcal', kcalGoal: 1200,
     dayNotes: { 6: 'Light / flexible day' },
   },
 ];
+
+// Her maintenance (2026-12-16): a fixed 1,400 a day, no longer worked out
+// from height, weight, age and activity.
+export const HER_MAINTENANCE = 1400;
 
 export const dayTypeOf = weekday => DAY_TYPES.find(t => t.days.includes(weekday));
 

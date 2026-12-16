@@ -100,8 +100,8 @@ function planGoal(profile = readProfile()) {
   return isOwner(profile) ? null : (profile?.targets?.calories ?? null);
 }
 
-// Her own goal is set by the kind of day (2026-10-31): 1,200 on a glute day,
-// 1,000 on a light day. It wins over any number typed for the week.
+// Her own goal is set by the kind of day (2026-10-31; 2026-12-16): 1,400 on a
+// glute day, 1,200 on a light day. It wins over any number typed for the week.
 function dayTypeGoal(key, profile = readProfile()) {
   if (!key || !isOwner(profile)) return null;
   const type = dayTypeOf((new Date(`${key}T12:00:00`).getDay() + 6) % 7);

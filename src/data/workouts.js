@@ -1,7 +1,9 @@
 // ─── THE WEEK ──────────────────────────────────────────────────────────────
-// NOW (2026-12-08, her call): every day starts with the bike. Mon, Thu, Sat
-// are the glute days (no abs finisher). Tue, Wed, Fri, Sun are Pilates —
-// Izzy or Nicole. Arms and the Sunday swim came off. The history below is
+// NOW (2026-12-16, her call): Mon, Wed, Fri are the glute days — Glutes A,
+// B, C in that order, bike first. Tue, Thu, Sat, Sun are light days,
+// "Pilates or bike": a bike ride OR one Izzy / Nicole video, her pick.
+// (2026-12-08: glute days were Mon, Thu, Sat and every light day was bike
+// AND Pilates; arms and the Sunday swim came off.) The history below is
 // how the week got here.
 // Her plan of 2026-10-10, Monday to Sunday:
 //   Mon  Glutes A — hip thrust, Bulgarian split squat, RDL · abs finisher
@@ -74,6 +76,14 @@ const cardio = (title, note) => ({ icon: '🚲', title, note });
 export const BIKE_FIRST = [
   H('🚲 First · Bike', 'Before the main workout · as long as you like.', undefined, C('bike')),
   { name: 'Biking', log: 'bike', detail: 'steady easy pace' },
+];
+
+// A light day (2026-12-16): the bike OR a Pilates video, not both. The
+// bike keeps its Log min, so her bike minutes carry on as before.
+export const PILATES_OR_BIKE = () => [
+  H('🚲 Bike', 'Or pick a Pilates video instead · as long as you like.', undefined, C('bike')),
+  { name: 'Biking', log: 'bike', detail: 'steady easy pace' },
+  ...izzyOrNicole(),
 ];
 
 // ─── MEAL PLAN ─────────────────────────────────────────────────────────────
@@ -943,29 +953,15 @@ export const WORKOUT_DAYS = [
   },
   {
     emoji: '🧘', emojiBg: 'rgba(252,228,239,0.5)',
-    day: 'Tuesday · Pilates', title: 'Bike · Izzy or Nicole',
-    sub: 'Bike first · 20–35 min Pilates video',
-    cardio: cardio('Bike first', 'as long as you like'),
-    exercises: [
-      ...BIKE_FIRST,
-      ...izzyOrNicole(),
-    ],
-    meals: DAILY_MEALS,
-  },
-  {
-    emoji: '🧘', emojiBg: 'rgba(253,245,208,0.5)',
-    day: 'Wednesday · Pilates', title: 'Bike · Izzy or Nicole',
-    sub: 'Bike first · 20–35 min Pilates video',
-    cardio: cardio('Bike first', 'as long as you like'),
-    exercises: [
-      ...BIKE_FIRST,
-      ...izzyOrNicole(),
-    ],
+    day: 'Tuesday · Pilates or bike', title: 'Pilates or bike',
+    sub: 'Bike ride or a 20–35 min Pilates video',
+    cardio: cardio('Bike', 'or a Pilates video'),
+    exercises: PILATES_OR_BIKE(),
     meals: DAILY_MEALS,
   },
   {
     emoji: '✨', emojiBg: 'rgba(252,228,239,0.4)',
-    day: 'Thursday · Glutes B', title: 'Step-Up · Kickback · Abduction',
+    day: 'Wednesday · Glutes B', title: 'Step-Up · Kickback · Abduction',
     sub: 'Bike first · 25–35 min strength',
     cardio: cardio('Bike first', 'as long as you like'),
     exercises: [
@@ -979,19 +975,16 @@ export const WORKOUT_DAYS = [
     meals: GLUTE_MEALS,
   },
   {
-    emoji: '🧘', emojiBg: 'rgba(252,228,239,0.5)',
-    day: 'Friday · Pilates', title: 'Bike · Izzy or Nicole',
-    sub: 'Bike first · 20–35 min Pilates video',
-    cardio: cardio('Bike first', 'as long as you like'),
-    exercises: [
-      ...BIKE_FIRST,
-      ...izzyOrNicole(),
-    ],
+    emoji: '🧘', emojiBg: 'rgba(253,245,208,0.5)',
+    day: 'Thursday · Pilates or bike', title: 'Pilates or bike',
+    sub: 'Bike ride or a 20–35 min Pilates video',
+    cardio: cardio('Bike', 'or a Pilates video'),
+    exercises: PILATES_OR_BIKE(),
     meals: DAILY_MEALS,
   },
   {
     emoji: '🍑', emojiBg: 'rgba(252,228,239,0.5)',
-    day: 'Saturday · Glutes C', title: 'Squat x RDL · Squat x Lunges · Squat x Pulse',
+    day: 'Friday · Glutes C', title: 'Squat x RDL · Squat x Lunges · Squat x Pulse',
     sub: 'Bike first · 25–35 min strength',
     cardio: cardio('Bike first', 'as long as you like'),
     exercises: [
@@ -1005,14 +998,19 @@ export const WORKOUT_DAYS = [
     meals: GLUTE_MEALS,
   },
   {
+    emoji: '🧘', emojiBg: 'rgba(252,228,239,0.5)',
+    day: 'Saturday · Pilates or bike', title: 'Pilates or bike',
+    sub: 'Bike ride or a 20–35 min Pilates video',
+    cardio: cardio('Bike', 'or a Pilates video'),
+    exercises: PILATES_OR_BIKE(),
+    meals: DAILY_MEALS,
+  },
+  {
     emoji: '🧘', emojiBg: 'rgba(252,228,239,0.4)',
-    day: 'Sunday · Pilates', title: 'Bike · Izzy or Nicole',
-    sub: 'Bike first · 20–35 min Pilates video',
-    cardio: cardio('Bike first', 'as long as you like'),
-    exercises: [
-      ...BIKE_FIRST,
-      ...izzyOrNicole(),
-    ],
+    day: 'Sunday · Pilates or bike', title: 'Pilates or bike',
+    sub: 'Bike ride or a 20–35 min Pilates video',
+    cardio: cardio('Bike', 'or a Pilates video'),
+    exercises: PILATES_OR_BIKE(),
     meals: DAILY_MEALS,
   },
 ];

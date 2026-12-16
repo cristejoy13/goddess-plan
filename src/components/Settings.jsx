@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { AVATARS, getAvatarByProfile } from '../avatars';
 import { calcTDEE, generatePlan } from '../utils/planGenerator';
 import { AccountCard } from './SignIn';
+import { isOwner } from '../utils/userPlan';
+import { DAY_TYPES, HER_MAINTENANCE } from '../data/mealDays';
 import { relinkIfSignedIn, onAccount } from '../utils/account';
 import { adoptSyncCode, forceSyncFromThisDevice, getSyncCode, getSyncHealth, getThisDeviceId, isSyncActive, onDevices, onSyncHealth, onSyncStatus } from '../utils/sync';
 
@@ -182,7 +184,11 @@ function BodyStatsScreen({ profile, onSave, onBack }) {
     { id: 'build_muscle', label: 'Build Muscle',   desc: '+300 kcal surplus/day' },
   ];
 
-  const previewTdee = (heightCm && weightKg && age)
+  // Hers (2026-12-16): maintenance is a fixed 1,400, and the goal depends on
+  // the day — 1,400 glute, 1,200 light. Sign-ups keep the worked-out numbers.
+  const owner = isOwner(profile);
+  const previewTdee = owner ? HER_MAINTENANCE
+    : (heightCm && weightKg && age)
     ? calcTDEE(profile?.gender || 'female', Number(age), Number(heightCm), Number(weightKg), activity)
     : null;
   const previewTarget = previewTdee
@@ -195,11 +201,13 @@ function BodyStatsScreen({ profile, onSave, onBack }) {
     if (!heightCm || !weightKg || !age) { setError('Please fill in height, weight, and age.'); return; }
     setSaving(true); setError('');
     try {
-      const { tdeeKcal, deficitKcal } = generatePlan({
+      const worked = generatePlan({
         gender: profile?.gender || 'female',
         age: Number(age), heightCm: Number(heightCm), weightKg: Number(weightKg),
         activityLevel: activity, primaryGoal: goal,
       });
+      const tdeeKcal = owner ? HER_MAINTENANCE : worked.tdeeKcal;
+      const deficitKcal = owner ? profile?.deficitKcal : worked.deficitKcal;
       const updated = {
         ...profile,
         heightCm: Number(heightCm), weightKg: Number(weightKg), age: Number(age),
@@ -219,7 +227,7 @@ function BodyStatsScreen({ profile, onSave, onBack }) {
       <div className="s-header" style={{ marginBottom: 16 }}>
         <div className="s-tag">Calorie Targets</div>
         <h2 className="s-title">Body <em>Stats</em></h2>
-        <p className="s-desc">These values set your meal-plan calorie targets.</p>
+        <p className="s-desc">{owner ? 'Your calories are fixed. The goal follows the day.' : 'These values set your meal-plan calorie targets.'}</p>
       </div>
 
       {previewTdee && (
@@ -233,7 +241,15 @@ function BodyStatsScreen({ profile, onSave, onBack }) {
           <div className="bs-preview-item">
             <div className="bs-preview-ico">🎯</div>
             <div className="bs-preview-label">Your Target</div>
-            <div className="bs-preview-val">{previewTarget.toLocaleString()}<span className="bs-preview-unit"> kcal</span></div>
+            {owner ? (
+              <div className="bs-preview-val bs-preview-split">
+                {DAY_TYPES.map(t => (
+                  <span key={t.id}>{t.kcalGoal.toLocaleString()}<span className="bs-preview-unit"> {t.id}</span></span>
+                ))}
+              </div>
+            ) : (
+              <div className="bs-preview-val">{previewTarget.toLocaleString()}<span className="bs-preview-unit"> kcal</span></div>
+            )}
           </div>
         </div>
       )}
@@ -626,7 +642,9 @@ export default function Settings({
         <SettingsPill icon="👤" label="Profile"
           desc="Edit name, gender, and avatar" onClick={() => openScreen('profile')} />
         <SettingsPill icon="📊" label="Body Stats & Calories"
-          desc={profile?.tdeeKcal ? `Maintenance ${profile.tdeeKcal.toLocaleString()} kcal · Target ${profile.deficitKcal?.toLocaleString() || '—'} kcal` : 'Set stats and calorie targets'} onClick={() => openScreen('body-stats')} />
+          desc={isOwner(profile)
+            ? `Maintenance ${HER_MAINTENANCE.toLocaleString()} kcal · Target ${DAY_TYPES.map(t => `${t.kcalGoal.toLocaleString()} ${t.id}`).join(' · ')}`
+            : profile?.tdeeKcal ? `Maintenance ${profile.tdeeKcal.toLocaleString()} kcal · Target ${profile.deficitKcal?.toLocaleString() || '—'} kcal` : 'Set stats and calorie targets'} onClick={() => openScreen('body-stats')} />
         <SettingsPill icon="🗂️" label="Navigate the App"
           desc="Gestures, shortcuts, tips" onClick={() => openScreen('navigate')} />
         <SettingsPill icon="🌸" label="About & Help"

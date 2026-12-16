@@ -46,10 +46,14 @@ function thisWeek() {
 // her-yoga-wed.jpg and her-pilates-fri.jpg; all are kept.
 // 2026-12-08: Tue and Sun became Pilates, so they show her Pilates pictures;
 // her-arms-tue.jpg and her-bike-swim.jpg are kept, just unused.
+// Her pictures follow the week (2026-12-16): glute pictures on Mon, Wed, Fri.
+// Each light day shows a Pilates picture with its own day name on it, or
+// with no day name. Glutes B and C still read "Thursday" and "Saturday" —
+// she has no Wednesday or Friday glute picture yet.
 const HER_PICTURES = [
-  '/workouts/her-glute-a.jpg', '/workouts/her-pilates-wed.jpg', '/workouts/her-pilates-wed.jpg',
-  '/workouts/her-glute-b.jpg', '/workouts/her-pilates-fri-red.jpg', '/workouts/her-glute-c.jpg',
-  '/workouts/her-pilates-fri-red.jpg',
+  '/workouts/her-glute-a.jpg', '/workouts/her-pilates-tue.jpg', '/workouts/her-glute-b.jpg',
+  '/workouts/her-pilates-fri.jpg', '/workouts/her-glute-c.jpg', '/workouts/her-pilates-fri.jpg',
+  '/workouts/her-pilates-fri.jpg',
 ];
 
 function pictureFor(day) {
@@ -1787,7 +1791,7 @@ function useDragOrder(list, onDrop, onHold) {
 // Today's meals (2026-10-30), under Today's Plan: the plan she chose for
 // today's kind of day (glute or light), or its first plan until she hearts
 // one. Clicking it opens Meals → Days on that kind of day.
-function TodayMeals({ onOpen }) {
+function TodayMeals({ onOpen, owner }) {
   const [, setTick] = useState(0);
   useEffect(() => {
     const refresh = () => setTick(n => n + 1);
@@ -1802,7 +1806,7 @@ function TodayMeals({ onOpen }) {
     <button type="button" className="home-meals splash-item" onClick={() => onOpen(type.id)}>
       <img src={plan.image} alt="" />
       <span className="home-meals-text">
-        <span className="home-meals-kicker">{WEEKDAY_NAMES[wd]}’s meals · {type.one}</span>
+        <span className="home-meals-kicker">{WEEKDAY_NAMES[wd]}’s meals · {type.one}{owner && type.kcalGoal ? ` · goal ${type.kcalGoal.toLocaleString()}` : ''}</span>
         <b>{hearted ? '♥ ' : ''}{plan.name}</b>
         {plan.totals.kcal && <small>{plan.totals.kcal} · {plan.totals.protein}</small>}
         <span className="home-meals-times">{plan.meals.map(m => [m.time, m.name].filter(Boolean).join(' ')).join(' · ')}</span>
@@ -2126,7 +2130,7 @@ export default function Hero({ onNavigate }) {
 
 
       <TodayPlan today={today} onCycle={() => onNavigate('cycle')} />
-      <TodayMeals onOpen={type => onNavigate('meal', `days:${type}`)} />
+      <TodayMeals owner={owner} onOpen={type => onNavigate('meal', `days:${type}`)} />
 
       {/* Her own rules (No GODSSS, PFBS, SLOW) are hers. */}
       {owner && <RuleBoard />}

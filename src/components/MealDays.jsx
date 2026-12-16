@@ -288,6 +288,8 @@ export default function MealDays({ initialType = null, pushBack, clearInnerBack,
       ) : (
         <>
           <DayRow type={type} />
+          {/* The day's calorie goal (2026-12-16): 1,400 glute, 1,200 light. */}
+          <div className="md-goal">Goal · <b>{type.kcal}</b> a day</div>
           <div className="md-plans-title">Meal plans</div>
           <div className="md-plans">
             {list.map(p => (
