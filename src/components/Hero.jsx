@@ -46,13 +46,13 @@ function thisWeek() {
 // her-yoga-wed.jpg and her-pilates-fri.jpg; all are kept.
 // 2026-12-08: Tue and Sun became Pilates, so they show her Pilates pictures;
 // her-arms-tue.jpg and her-bike-swim.jpg are kept, just unused.
-// Her pictures follow the week (2026-12-16): glute pictures on Mon, Wed, Fri.
-// Each light day shows a Pilates picture with its own day name on it, or
-// with no day name. Glutes B and C still read "Thursday" and "Saturday" —
-// she has no Wednesday or Friday glute picture yet.
+// Her pictures follow the week (2026-12-17): glute pictures on Tue and Fri.
+// Light days show a Pilates picture with their own day name, or none.
+// Glutes A and B still read "Monday" and "Thursday" — she has no Tuesday
+// or Friday glute picture yet.
 const HER_PICTURES = [
-  '/workouts/her-glute-a.jpg', '/workouts/her-pilates-tue.jpg', '/workouts/her-glute-b.jpg',
-  '/workouts/her-pilates-fri.jpg', '/workouts/her-glute-c.jpg', '/workouts/her-pilates-fri.jpg',
+  '/workouts/her-pilates-fri.jpg', '/workouts/her-glute-a.jpg', '/workouts/her-pilates-wed.jpg',
+  '/workouts/her-pilates-fri.jpg', '/workouts/her-glute-b.jpg', '/workouts/her-pilates-fri.jpg',
   '/workouts/her-pilates-fri.jpg',
 ];
 

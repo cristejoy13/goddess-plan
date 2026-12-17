@@ -1,7 +1,9 @@
 // ─── THE WEEK ──────────────────────────────────────────────────────────────
-// NOW (2026-12-16, her call): Mon, Wed, Fri are the glute days — Glutes A,
-// B, C in that order, bike first. Tue, Thu, Sat, Sun are light days,
-// "Pilates or bike": a bike ride OR one Izzy / Nicole video, her pick.
+// NOW (2026-12-17, her call): two glute days only — Glutes A on Tuesday,
+// Glutes B on Friday, bike first. Every other day is a light day, "Pilates
+// or bike": a bike ride OR one Izzy / Nicole video, her pick. Glutes C is
+// kept below (GLUTES_C_DAY) but not in the week.
+// (2026-12-16: glutes were Mon, Wed, Fri — A, B, C.)
 // (2026-12-08: glute days were Mon, Thu, Sat and every light day was bike
 // AND Pilates; arms and the Sunday swim came off.) The history below is
 // how the week got here.
@@ -333,7 +335,7 @@ export const RECOMMENDED_MEALS = [
       'The Fish, Sweet Potato, Eggs & Yogurt plate, with a quarter of an avocado added.',
       'Cook it exactly the same way: sweet potato on first, eggs 8 min, fish steamed 8–10 min.',
       'Slice the avocado on at the end.',
-      'Take this on Monday, Wednesday and Friday. It puts your day near 1,080 calories, not 1,000.',
+      'Take this on Tuesday and Friday. It puts your day near 1,080 calories, not 1,000.',
     ] },
 
   // ── SMALLER BRUNCH PLATES ──────────────────────────────────────────────
@@ -585,7 +587,7 @@ export const RECOMMENDED_MEALS = [
   { emoji: '🍌', slot: 'noon', name: 'Two Bananas & Tea', cal: 190, pro: 3,
     ingredients: '2 bananas · tea',
     steps: [
-      'For after heavy Monday or Friday, or any truly hungry day.',
+      'For after heavy Tuesday or Friday, or any truly hungry day.',
       'Eat both bananas, then the tea.',
       'Still nothing else after.',
       'If two feels heavy before bed, drop back to one.',
@@ -937,8 +939,16 @@ const DAILY_MEALS = dailyMeals(false);
 
 export const WORKOUT_DAYS = [
   {
+    emoji: '🧘', emojiBg: 'rgba(252,228,239,0.5)',
+    day: 'Monday · Pilates or bike', title: 'Pilates or bike',
+    sub: 'Bike ride or a 20–35 min Pilates video',
+    cardio: cardio('Bike', 'or a Pilates video'),
+    exercises: PILATES_OR_BIKE(),
+    meals: DAILY_MEALS,
+  },
+  {
     emoji: '🍑', emojiBg: 'rgba(252,228,239,0.5)',
-    day: 'Monday · Glutes A', title: 'Hip Thrust · Bulgarian · RDL',
+    day: 'Tuesday · Glutes A', title: 'Hip Thrust · Bulgarian · RDL',
     sub: 'Bike first · 30–40 min strength',
     cardio: cardio('Bike first', 'as long as you like'),
     exercises: [
@@ -952,8 +962,16 @@ export const WORKOUT_DAYS = [
     meals: GLUTE_MEALS,
   },
   {
+    emoji: '🧘', emojiBg: 'rgba(253,245,208,0.5)',
+    day: 'Wednesday · Pilates or bike', title: 'Pilates or bike',
+    sub: 'Bike ride or a 20–35 min Pilates video',
+    cardio: cardio('Bike', 'or a Pilates video'),
+    exercises: PILATES_OR_BIKE(),
+    meals: DAILY_MEALS,
+  },
+  {
     emoji: '🧘', emojiBg: 'rgba(252,228,239,0.5)',
-    day: 'Tuesday · Pilates or bike', title: 'Pilates or bike',
+    day: 'Thursday · Pilates or bike', title: 'Pilates or bike',
     sub: 'Bike ride or a 20–35 min Pilates video',
     cardio: cardio('Bike', 'or a Pilates video'),
     exercises: PILATES_OR_BIKE(),
@@ -961,7 +979,7 @@ export const WORKOUT_DAYS = [
   },
   {
     emoji: '✨', emojiBg: 'rgba(252,228,239,0.4)',
-    day: 'Wednesday · Glutes B', title: 'Step-Up · Kickback · Abduction',
+    day: 'Friday · Glutes B', title: 'Step-Up · Kickback · Abduction',
     sub: 'Bike first · 25–35 min strength',
     cardio: cardio('Bike first', 'as long as you like'),
     exercises: [
@@ -970,29 +988,6 @@ export const WORKOUT_DAYS = [
       { name: '1. Dumbbell Step-Up', detail: '3 × 10 reps each leg · rest 90 sec · drive through the working leg' },
       { name: '2. Cable Kickback', detail: '3 × 10 reps each leg · hinge forward slightly, drive the heel back and up, hold 2 sec · a band round the ankle works at home' },
       { name: '3. Hip Abduction (machine or band)', detail: '3 × 10 reps · machine, band or cable · rest 60 sec' },
-    ],
-    trackLifts: true,
-    meals: GLUTE_MEALS,
-  },
-  {
-    emoji: '🧘', emojiBg: 'rgba(253,245,208,0.5)',
-    day: 'Thursday · Pilates or bike', title: 'Pilates or bike',
-    sub: 'Bike ride or a 20–35 min Pilates video',
-    cardio: cardio('Bike', 'or a Pilates video'),
-    exercises: PILATES_OR_BIKE(),
-    meals: DAILY_MEALS,
-  },
-  {
-    emoji: '🍑', emojiBg: 'rgba(252,228,239,0.5)',
-    day: 'Friday · Glutes C', title: 'Squat x RDL · Squat x Lunges · Squat x Pulse',
-    sub: 'Bike first · 25–35 min strength',
-    cardio: cardio('Bike first', 'as long as you like'),
-    exercises: [
-      ...BIKE_FIRST,
-      H('🍑 Main Workout', '3 squat combos · in order.', undefined, C('glute-c')),
-      { name: '1. Squat x RDL', detail: '3 × 10 reps · dumbbells · one squat, stand up, then one RDL = 1 rep · rest 90 sec' },
-      { name: '2. Squat x Lunges', detail: '3 × 10 reps · dumbbells · one squat, then one lunge back on each leg = 1 rep · rest 90 sec' },
-      { name: '3. Squat x Pulse Squat', detail: '3 × 10 reps · dumbbells · one full squat, then 3 small pulses at the bottom, then stand = 1 rep · rest 90 sec' },
     ],
     trackLifts: true,
     meals: GLUTE_MEALS,
@@ -1014,6 +1009,25 @@ export const WORKOUT_DAYS = [
     meals: DAILY_MEALS,
   },
 ];
+
+// Glutes C (squat combos), out of the week since 2026-12-17. Kept here,
+// with its lift names, so it can come back as it was.
+export const GLUTES_C_DAY =
+  {
+    emoji: '🍑', emojiBg: 'rgba(252,228,239,0.5)',
+    day: 'Glutes C', title: 'Squat x RDL · Squat x Lunges · Squat x Pulse',
+    sub: 'Bike first · 25–35 min strength',
+    cardio: cardio('Bike first', 'as long as you like'),
+    exercises: [
+      ...BIKE_FIRST,
+      H('🍑 Main Workout', '3 squat combos · in order.', undefined, C('glute-c')),
+      { name: '1. Squat x RDL', detail: '3 × 10 reps · dumbbells · one squat, stand up, then one RDL = 1 rep · rest 90 sec' },
+      { name: '2. Squat x Lunges', detail: '3 × 10 reps · dumbbells · one squat, then one lunge back on each leg = 1 rep · rest 90 sec' },
+      { name: '3. Squat x Pulse Squat', detail: '3 × 10 reps · dumbbells · one full squat, then 3 small pulses at the bottom, then stand = 1 rep · rest 90 sec' },
+    ],
+    trackLifts: true,
+    meals: GLUTE_MEALS,
+  };
 
 // Add a day's chosen meals up. Only meals she has actually picked count — the
 // app never guesses a number for a meal she has not chosen.

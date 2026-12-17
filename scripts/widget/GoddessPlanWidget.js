@@ -22,11 +22,11 @@ var GOAL = 1000;
 
 // PLAN-START
 var PLAN = [
-  { day: "Monday", emoji: "\ud83c\udf51", name: "Glutes A", title: "Hip Thrust \u00b7 Bulgarian \u00b7 RDL" },
-  { day: "Tuesday", emoji: "\ud83e\uddd8", name: "Pilates or bike", title: "Pilates or bike" },
-  { day: "Wednesday", emoji: "\u2728", name: "Glutes B", title: "Step-Up \u00b7 Kickback \u00b7 Abduction" },
+  { day: "Monday", emoji: "\ud83e\uddd8", name: "Pilates or bike", title: "Pilates or bike" },
+  { day: "Tuesday", emoji: "\ud83c\udf51", name: "Glutes A", title: "Hip Thrust \u00b7 Bulgarian \u00b7 RDL" },
+  { day: "Wednesday", emoji: "\ud83e\uddd8", name: "Pilates or bike", title: "Pilates or bike" },
   { day: "Thursday", emoji: "\ud83e\uddd8", name: "Pilates or bike", title: "Pilates or bike" },
-  { day: "Friday", emoji: "\ud83c\udf51", name: "Glutes C", title: "Squat x RDL \u00b7 Squat x Lunges \u00b7 Squat x Pulse" },
+  { day: "Friday", emoji: "\u2728", name: "Glutes B", title: "Step-Up \u00b7 Kickback \u00b7 Abduction" },
   { day: "Saturday", emoji: "\ud83e\uddd8", name: "Pilates or bike", title: "Pilates or bike" },
   { day: "Sunday", emoji: "\ud83e\uddd8", name: "Pilates or bike", title: "Pilates or bike" }
 ];
